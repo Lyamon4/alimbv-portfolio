@@ -70,7 +70,7 @@ test('adds the approved fundraising copy and tighter home rhythm', () => {
 test('uses lowercase social labels and preserves every profile link on home', () => {
   for (const [label, href] of [
     ['telegram', 'https://t.me/Lyamon4ik'],
-    ['github', 'https://github.com/Aboba22222222233'],
+    ['github', 'https://github.com/Lyamon4'],
     ['linkedin', 'https://linkedin.com/in/alim-bupeshev-7b19b03b5'],
     ['instagram', 'https://instagram.com/Lyam.dev'],
     ['email', 'mailto:wifiskeleton300@gmail.com'],
@@ -110,21 +110,25 @@ test('moves the biography to its own no-scroll page', () => {
   assert.match(pages.about, /href="\/"[^>]*>← home<\/a>/);
 });
 
-test('moves the four current projects to their own page without Neuralese', () => {
+test('renders projects list on projects page', () => {
   for (const text of [
     'Projects',
+    'Neuralese',
+    'TurboMLX',
+    'MemoryLLM',
+    'SurrealKV',
+    'TinyTensor',
+    'ESP32 AdBlock',
+    'Trivy',
+    'Ospec333',
+    'Orbit Downloader',
     'Prism',
     'Fizmat Street Journal',
-    'StriveAI',
     'Society.association',
-    'AI-powered student wellbeing platform',
   ]) {
     assert.ok(pages.projects.includes(text), `missing project content: ${text}`);
   }
 
-  assert.ok((pages.projects.match(/>CEO</g) ?? []).length >= 2, 'missing CEO roles');
-  assert.ok((pages.projects.match(/>CTO</g) ?? []).length >= 2, 'missing CTO roles');
-  assert.doesNotMatch(pages.projects, /Neuralese/i);
   assert.match(pages.projects, /href="\/"[^>]*>← home<\/a>/);
 });
 
@@ -132,13 +136,13 @@ test('moves all skill groups to their own page', () => {
   for (const text of [
     'Skills',
     'Languages',
-    'Frameworks',
-    'Tools',
-    'Other',
-    'TypeScript',
-    'React Native',
-    'Claude Code',
-    'Data visualization',
+    'ML &amp; Systems',
+    'Databases &amp; Storage',
+    'Tools &amp; Infrastructure',
+    'Python',
+    'Rust',
+    'CUDA',
+    'Docker',
   ]) {
     assert.ok(pages.skills.includes(text), `missing skill content: ${text}`);
   }
@@ -204,7 +208,7 @@ test('identifies Alim and the website with crawlable structured data', () => {
   assert.equal(person.name, 'Alim Bupeshev');
   assert.equal(person.url, 'https://www.alimbv.com/');
   assert.equal(person.image, 'https://www.alimbv.com/avatar.jpg');
-  assert.ok(person.sameAs.includes('https://github.com/Aboba22222222233'));
+  assert.ok(person.sameAs.includes('https://github.com/Lyamon4'));
   assert.ok(person.sameAs.includes('https://linkedin.com/in/alim-bupeshev-7b19b03b5'));
 
   assert.ok(pages.home.includes('<meta property="og:url" content="https://www.alimbv.com/" />'));
