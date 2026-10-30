@@ -195,6 +195,48 @@ button { cursor: pointer; }
 .help-list dd { color: var(--secondary); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
+.terminal.is-gaming { grid-template-rows: auto minmax(0, 1fr) auto; }
+.is-gaming .command-line, .is-gaming .response { display: none; }
+.is-gaming .terminal-output { padding-right: 0; overflow: auto; }
+.is-gaming .navigation { margin-top: 14px; }
+.lemon-game { display: flex; flex-direction: column; height: 100%; min-height: 260px; max-width: 860px; margin-inline: auto; outline: none; line-height: 1.4; }
+.arcade-hud { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 12px; font-size: 10px; }
+.arcade-hud h1 { font-size: 12px; font-weight: 500; color: var(--accent); }
+.arcade-hud h1>span { color: #686d62; font-size: 10px; font-weight: 400; }
+.arcade-counters { display: flex; gap: 20px; color: #7e8d81; font-variant-numeric: tabular-nums; }
+.arcade-counters b { font-weight: 400; color: var(--text); }
+[data-hearts] { color: #d08a8b; white-space: nowrap; }
+.arcade-stage { position: relative; isolation: isolate; background: #080d10; width: 100%; align-self: center; flex-shrink: 0; }
+.arcade-stage canvas { display: block; width: 100%; aspect-ratio: 2; image-rendering: pixelated; touch-action: none; }
+.arcade-overlay { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; background: #080d10b8; text-align: center; }
+.arcade-unlocked { color: #7e8d81; font-size: 10px; margin-bottom: 8px; }
+.arcade-overlay h2 { color: #e4d585; font-size: clamp(20px, 3.7vw, 35px); letter-spacing: .16em; font-weight: 500; text-shadow: 3px 3px #4c4a2b; }
+.arcade-overlay p { margin-top: 10px; color: #bac7b5; font-size: 11px; }
+.lemon-game button { border: 0; border-radius: 0; padding: 4px 0; color: var(--accent); background: none; font-size: inherit; }
+.lemon-game button:hover { color: #fff0ad; }
+.lemon-game button:disabled { opacity: .35; cursor: default; }
+.arcade-overlay .arcade-play { margin-top: 22px; padding: 8px 12px; font-size: 12px; color: #e4d585; }
+.arcade-combo { position: absolute; top: 9px; left: 12px; color: #e4d585; font-size: 10px; pointer-events: none; }
+.arcade-footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; color: #a5b09e; font-size: 10px; padding-top: 10px; }
+.arcade-key-help>span { color: #647164; }
+.arcade-touch-help { display: none; }
+.arcade-actions { display: flex; gap: 20px; white-space: nowrap; }
+@media (pointer: coarse) {
+  .arcade-key-help { display: none; }
+  .arcade-touch-help { display: inline; }
+  .arcade-actions button { min-height: 38px; }
+}
+@media (max-width: 560px) {
+  .arcade-hud { flex-wrap: wrap; gap: 8px; }
+  .arcade-counters { width: 100%; justify-content: space-between; gap: 8px; }
+  .arcade-overlay h2 { font-size: 20px; }
+  .arcade-unlocked { font-size: 8px; margin-bottom: 4px; }
+  .arcade-overlay p { font-size: 9px; margin-top: 6px; }
+  .arcade-overlay .arcade-play { margin-top: 8px; font-size: 10px; }
+  .arcade-footer { font-size: 8px; gap: 8px; }
+  .arcade-actions { gap: 12px; }
+}
+
 @media (min-width: 1500px) {
   .terminal { padding: 28px 34px; }
   .fetch-output { grid-template-columns: 344px minmax(0,1fr); gap: 28px; }

@@ -16,6 +16,8 @@ const commandHistory = [];
 let historyPosition = 0;
 let stopLemon = () => {};
 let stopDecode = () => {};
+let stopGame = () => {};
+let gameGeneration = 0;
 let shellDecoded = false;
 let bootGeneration = 0;
 let booting = true;
@@ -34,6 +36,10 @@ function finishBoot() {
 
 function openPage(name, updateHash = true, command = commands[name]) {
   if (!pages.includes(name) && name !== 'help') return false;
+  gameGeneration += 1;
+  stopGame();
+  stopGame = () => {};
+  terminal.classList.remove('is-gaming');
   stopDecode();
   finishBoot();
   stopLemon();
@@ -61,6 +67,35 @@ function openPage(name, updateHash = true, command = commands[name]) {
   return true;
 }
 
+async function openGame(raw) {
+  const generation = ++gameGeneration;
+  stopGame();
+  stopGame = () => {};
+  stopDecode();
+  stopLemon();
+  stopLemon = () => {};
+  finishBoot();
+  current = 'game';
+  input.blur();
+  terminal.classList.add('is-gaming');
+  view.replaceChildren();
+  view.setAttribute('aria-label', 'Secret arcade');
+  executedLine.hidden = false;
+  executed.textContent = raw;
+  document.title = 'Lemon Drop | Alim Bupeshev';
+  message('');
+  document.querySelectorAll('[data-view]').forEach(link => link.removeAttribute('aria-current'));
+  try {
+    const { mountLemonGame } = await import('./lemon-game.js');
+    if (generation !== gameGeneration) return;
+    stopGame = mountLemonGame(view, { onExit: () => openPage(lastPage) });
+  } catch {
+    if (generation !== gameGeneration) return;
+    openPage(lastPage);
+    message('Could not load the arcade. Try lemon again.');
+  }
+}
+
 document.querySelectorAll('[data-view]').forEach(link => {
   link.addEventListener('click', event => {
     event.preventDefault();
@@ -79,10 +114,15 @@ document.querySelector('#command-form').addEventListener('submit', event => {
   input.value = '';
 
   const command = raw.toLowerCase().replace(/^(cd|cat)\s+/, '').replace(/^\.?\//, '').replace(/\/$/, '').replace(/\.md$/, '');
+  if (command === 'lemon' || command === 'sudo lemon') { void openGame(raw); return; }
   if (openPage(command, true, raw)) return;
   if (['fastfetch', 'neofetch', '~', '..'].includes(command)) { openPage('home', true, raw); return; }
   if (command === '?') { openPage('help'); return; }
   if (command === 'clear') {
+    gameGeneration += 1;
+    stopGame();
+    stopGame = () => {};
+    terminal.classList.remove('is-gaming');
     stopDecode();
     stopLemon();
     view.replaceChildren();
@@ -132,10 +172,11 @@ document.addEventListener('keydown', event => {
   if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
   const editing = event.target instanceof HTMLElement && (event.target.matches('input, textarea, select') || event.target.isContentEditable);
   if (event.key === 'Escape') {
-    if (current === 'help') openPage(lastPage);
+    if (current === 'help' || current === 'game') openPage(lastPage);
     input.blur();
     return;
   }
+  if (current === 'game') return;
   if (editing) return;
   if (/^[1-5]$/.test(event.key)) {
     event.preventDefault();
@@ -180,4 +221,4 @@ async function startTerminal() {
 
 void startTerminal();
 
-if (import.meta.hot) import.meta.hot.dispose(() => { bootGeneration += 1; stopLemon(); stopDecode(); });
+if (import.meta.hot) import.meta.hot.dispose(() => { bootGeneration += 1; gameGeneration += 1; stopLemon(); stopDecode(); stopGame(); });
