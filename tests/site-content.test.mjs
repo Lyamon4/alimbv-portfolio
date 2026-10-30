@@ -71,7 +71,7 @@ test('adds the approved fundraising copy and tighter home rhythm', () => {
 test('uses lowercase social labels and preserves every profile link on home', () => {
   for (const [label, href] of [
     ['telegram', 'https://t.me/Lyamon4ik'],
-    ['github', 'https://github.com/Aboba22222222233'],
+    ['github', 'https://github.com/Lyamon4'],
     ['linkedin', 'https://linkedin.com/in/alim-bupeshev-7b19b03b5'],
     ['instagram', 'https://instagram.com/Lyam.dev'],
     ['email', 'mailto:wifiskeleton300@gmail.com'],
@@ -111,21 +111,25 @@ test('moves the biography to its own no-scroll page', () => {
   assert.match(pages.about, /href="\/legacy\/home\/"[^>]*>← home<\/a>/);
 });
 
-test('moves the four current projects to their own page without Neuralese', () => {
+test('renders projects list on projects page', () => {
   for (const text of [
     'Projects',
+    'Neuralese',
+    'TurboMLX',
+    'MemoryLLM',
+    'CoreTensor',
+    'Arduino Birthday Countdown',
+    'ESP32 AdBlock',
+    'Ospec333',
+    'Orbit Downloader',
     'Prism',
     'Fizmat Street Journal',
-    'StriveAI',
     'Society.association',
-    'AI-powered student wellbeing platform',
   ]) {
     assert.ok(pages.projects.includes(text), `missing project content: ${text}`);
   }
 
   assert.ok((pages.projects.match(/>CEO</g) ?? []).length >= 2, 'missing CEO roles');
-  assert.ok((pages.projects.match(/>CTO</g) ?? []).length >= 2, 'missing CTO roles');
-  assert.doesNotMatch(pages.projects, /Neuralese/i);
   assert.match(pages.projects, /href="\/legacy\/home\/"[^>]*>← home<\/a>/);
 });
 
@@ -133,13 +137,13 @@ test('moves all skill groups to their own page', () => {
   for (const text of [
     'Skills',
     'Languages',
-    'Frameworks',
-    'Tools',
-    'Other',
-    'TypeScript',
-    'React Native',
-    'Claude Code',
-    'Data visualization',
+    'ML &amp; Systems',
+    'Databases &amp; Storage',
+    'Tools &amp; Infrastructure',
+    'Python',
+    'Rust',
+    'CUDA',
+    'Docker',
   ]) {
     assert.ok(pages.skills.includes(text), `missing skill content: ${text}`);
   }
@@ -164,14 +168,24 @@ test('removes achievements, the Prism award paragraph and contact section everyw
   }
 });
 
-test('preserves the fixed legacy screens and builds them alongside the new homepage', () => {
-  assert.match(css, /html,[\s\S]*body[\s\S]*overflow:\s*hidden/);
-  assert.match(css, /\.screen[\s\S]*height:\s*100(?:s|d)?vh/);
+test('preserves scrollable legacy pages and builds them alongside the new homepage', () => {
+  assert.match(css, /html,[\s\S]*body[\s\S]*overflow-y:\s*auto/);
+  assert.match(css, /\.screen[\s\S]*min-height:\s*100(?:s|d)?vh/);
   assert.match(css, /\.topic-links a[\s\S]*text-decoration/);
 
   for (const entry of ['index.html', 'legacy/home/index.html', 'legacy/about/index.html', 'legacy/projects/index.html', 'legacy/skills/index.html']) {
     assert.ok(viteConfig.includes(entry), `missing Vite entry: ${entry}`);
   }
+});
+
+test('preserves the current project lineup and systems skills in the terminal', () => {
+  for (const text of ['Neuralese', 'TurboMLX', 'MemoryLLM', 'CoreTensor', 'Arduino Birthday Countdown', 'ESP32 AdBlock', 'Ospec333', 'Orbit Downloader', 'Prism', 'Fizmat Street Journal', 'Society.association']) {
+    assert.ok(primarySite.includes(text), `missing terminal project: ${text}`);
+  }
+  for (const text of ['Go,', 'LSM-trees', 'key-value engines', 'WAL', 'vector search', 'CMake', 'Cargo']) {
+    assert.ok(primarySite.includes(text), `missing terminal skill: ${text}`);
+  }
+  assert.doesNotMatch(primarySite, /StriveAI|github\.com\/Lyamon4\/(?:TurboMLX|MemoryLLM|CoreTensor|ospec333)/i);
 });
 
 test('keeps the legacy archive available without indexing duplicate pages', () => {
