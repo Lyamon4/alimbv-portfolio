@@ -1,0 +1,183 @@
+import { setupAsciiLemon } from './ascii-lemon.js';
+import { decodeText } from './text-decode.js';
+
+const pages = ['home', 'about', 'projects', 'skills', 'links'];
+const terminal = document.querySelector('.terminal');
+const navigation = document.querySelector('.navigation');
+const view = document.querySelector('#view');
+const input = document.querySelector('#command');
+const response = document.querySelector('#response');
+const executed = document.querySelector('#executed-command');
+const executedLine = document.querySelector('#executed-line');
+const commands = {home: 'fastfetch', about: 'cat about.md', projects: 'ls projects/', skills: 'cat skills.md', links: 'cat links.md', help: 'help'};
+let current = 'home';
+let lastPage = 'home';
+const commandHistory = [];
+let historyPosition = 0;
+let stopLemon = () => {};
+let stopDecode = () => {};
+let shellDecoded = false;
+let bootGeneration = 0;
+let booting = true;
+
+function message(text) {
+  response.textContent = text;
+  response.hidden = !text;
+}
+
+function finishBoot() {
+  bootGeneration += 1;
+  booting = false;
+  terminal.classList.remove('is-booting');
+  navigation.hidden = false;
+}
+
+function openPage(name, updateHash = true, command = commands[name]) {
+  if (!pages.includes(name) && name !== 'help') return false;
+  stopDecode();
+  finishBoot();
+  stopLemon();
+  stopLemon = () => {};
+  if (pages.includes(name)) lastPage = name;
+  current = name;
+  const template = document.querySelector('#page-' + name);
+  view.replaceChildren(template.content.cloneNode(true));
+  view.scrollTop = 0;
+  view.setAttribute('aria-label', name.charAt(0).toUpperCase() + name.slice(1));
+  executedLine.hidden = false;
+  executed.textContent = command;
+  document.querySelectorAll('[data-view]').forEach(link => {
+    if (link.dataset.view === name) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  document.title = name === 'home'
+    ? 'Alim Bupeshev | Developer & Entrepreneur'
+    : name.charAt(0).toUpperCase() + name.slice(1) + ' | Alim Bupeshev';
+  if (updateHash) history.replaceState(null, '', '#' + name);
+  message('');
+  if (name === 'home') stopLemon = setupAsciiLemon(view.querySelector('.ascii-lemon'));
+  stopDecode = decodeText(shellDecoded ? view : document.querySelector('.terminal-window'));
+  shellDecoded = true;
+  return true;
+}
+
+document.querySelectorAll('[data-view]').forEach(link => {
+  link.addEventListener('click', event => {
+    event.preventDefault();
+    openPage(link.dataset.view);
+    input.blur();
+  });
+});
+
+document.querySelector('#command-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const raw = input.value.trim();
+  if (!raw) return;
+  if (booting) openPage('home', false);
+  commandHistory.push(raw);
+  historyPosition = commandHistory.length;
+  input.value = '';
+
+  const command = raw.toLowerCase().replace(/^(cd|cat)\s+/, '').replace(/^\.?\//, '').replace(/\/$/, '').replace(/\.md$/, '');
+  if (openPage(command, true, raw)) return;
+  if (['fastfetch', 'neofetch', '~', '..'].includes(command)) { openPage('home', true, raw); return; }
+  if (command === '?') { openPage('help'); return; }
+  if (command === 'clear') {
+    stopDecode();
+    stopLemon();
+    view.replaceChildren();
+    executedLine.hidden = true;
+    message('');
+    return;
+  }
+  if (command === 'whoami') { message('Alim Bupeshev, 14. Developer & entrepreneur from Kazakhstan.'); return; }
+  if (command === 'ls') { message('home   about   projects   skills   links'); return; }
+  if (command === 'email') {
+    message('wifiskeleton300@gmail.com');
+    window.location.href = 'mailto:wifiskeleton300@gmail.com';
+    return;
+  }
+  if (command === 'resume') {
+    const link = document.createElement('a');
+    link.href = '/alim-bupeshev-resume.pdf';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.click();
+    message('Opening resume.');
+    return;
+  }
+  message('Command not found: ' + raw.slice(0, 80) + '. Type help.');
+});
+
+input.addEventListener('input', () => { if (booting) bootGeneration += 1; });
+
+input.addEventListener('keydown', event => {
+  if (booting) bootGeneration += 1;
+  if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+    event.preventDefault();
+    historyPosition = Math.min(commandHistory.length, Math.max(0, historyPosition + (event.key === 'ArrowUp' ? -1 : 1)));
+    input.value = commandHistory[historyPosition] || '';
+    input.setSelectionRange(input.value.length, input.value.length);
+  } else if (event.key === 'Tab' && input.value.trim()) {
+    const possibilities = ['fastfetch', 'neofetch', 'home', 'about', 'projects', 'skills', 'links', 'help', 'whoami', 'clear', 'resume', 'email', 'ls'];
+    const matches = possibilities.filter(command => command.startsWith(input.value.trim().toLowerCase()));
+    if (matches.length === 1) {
+      event.preventDefault();
+      input.value = matches[0];
+    }
+  }
+});
+
+document.addEventListener('keydown', event => {
+  if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
+  const editing = event.target instanceof HTMLElement && (event.target.matches('input, textarea, select') || event.target.isContentEditable);
+  if (event.key === 'Escape') {
+    if (current === 'help') openPage(lastPage);
+    input.blur();
+    return;
+  }
+  if (editing) return;
+  if (/^[1-5]$/.test(event.key)) {
+    event.preventDefault();
+    openPage(pages[Number(event.key) - 1]);
+  } else if (event.key === '/') {
+    event.preventDefault();
+    input.focus();
+  } else if (event.key === '?') {
+    event.preventDefault();
+    openPage('help');
+  }
+});
+
+window.addEventListener('hashchange', () => {
+  const name = location.hash.slice(1) || 'home';
+  openPage(name === 'help' || pages.includes(name) ? name : 'home', false);
+});
+const initialPage = location.hash.slice(1);
+const startPage = initialPage === 'help' || pages.includes(initialPage) ? initialPage : 'home';
+
+async function startTerminal() {
+  const finePointer = window.matchMedia('(pointer: fine)').matches;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    openPage(startPage, false);
+    return;
+  }
+  const generation = bootGeneration;
+  const command = commands[startPage];
+  if (finePointer) input.focus({preventScroll: true});
+  await new Promise(resolve => setTimeout(resolve, 180));
+  for (const character of command) {
+    if (generation !== bootGeneration) return;
+    input.value += character;
+    input.setSelectionRange(input.value.length, input.value.length);
+    await new Promise(resolve => setTimeout(resolve, 65));
+  }
+  await new Promise(resolve => setTimeout(resolve, 160));
+  if (generation !== bootGeneration) return;
+  input.value = '';
+  openPage(startPage, false, command);
+}
+
+void startTerminal();
+
+if (import.meta.hot) import.meta.hot.dispose(() => { bootGeneration += 1; stopLemon(); stopDecode(); });

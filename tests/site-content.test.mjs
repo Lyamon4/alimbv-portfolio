@@ -11,12 +11,13 @@ function readSite(path) {
 }
 
 const pages = {
-  home: readSite('index.html'),
-  about: readSite('about/index.html'),
-  projects: readSite('projects/index.html'),
-  skills: readSite('skills/index.html'),
+  home: readSite('legacy/home/index.html'),
+  about: readSite('legacy/about/index.html'),
+  projects: readSite('legacy/projects/index.html'),
+  skills: readSite('legacy/skills/index.html'),
 };
 
+const primarySite = readSite('index.html');
 const allHtml = Object.values(pages).join('\n');
 const css = readSite('src/styles.css');
 const viteConfig = readSite('vite.config.js');
@@ -44,9 +45,9 @@ test('turns the home page into one compact navigation screen', () => {
   }
 
   for (const [href, label] of [
-    ['/about/', 'about'],
-    ['/projects/', 'projects'],
-    ['/skills/', 'skills'],
+    ['/legacy/about/', 'about'],
+    ['/legacy/projects/', 'projects'],
+    ['/legacy/skills/', 'skills'],
   ]) {
     assert.match(pages.home, new RegExp(`href="${href}"[^>]*>${label}<`));
   }
@@ -107,7 +108,7 @@ test('moves the biography to its own no-scroll page', () => {
     assert.ok(pages.about.includes(text), `missing About content: ${text}`);
   }
 
-  assert.match(pages.about, /href="\/"[^>]*>← home<\/a>/);
+  assert.match(pages.about, /href="\/legacy\/home\/"[^>]*>← home<\/a>/);
 });
 
 test('moves the four current projects to their own page without Neuralese', () => {
@@ -125,7 +126,7 @@ test('moves the four current projects to their own page without Neuralese', () =
   assert.ok((pages.projects.match(/>CEO</g) ?? []).length >= 2, 'missing CEO roles');
   assert.ok((pages.projects.match(/>CTO</g) ?? []).length >= 2, 'missing CTO roles');
   assert.doesNotMatch(pages.projects, /Neuralese/i);
-  assert.match(pages.projects, /href="\/"[^>]*>← home<\/a>/);
+  assert.match(pages.projects, /href="\/legacy\/home\/"[^>]*>← home<\/a>/);
 });
 
 test('moves all skill groups to their own page', () => {
@@ -143,7 +144,7 @@ test('moves all skill groups to their own page', () => {
     assert.ok(pages.skills.includes(text), `missing skill content: ${text}`);
   }
 
-  assert.match(pages.skills, /href="\/"[^>]*>← home<\/a>/);
+  assert.match(pages.skills, /href="\/legacy\/home\/"[^>]*>← home<\/a>/);
 });
 
 test('removes achievements, the Prism award paragraph and contact section everywhere', () => {
@@ -163,36 +164,31 @@ test('removes achievements, the Prism award paragraph and contact section everyw
   }
 });
 
-test('locks the site to the viewport and builds all four HTML entries', () => {
+test('preserves the fixed legacy screens and builds them alongside the new homepage', () => {
   assert.match(css, /html,[\s\S]*body[\s\S]*overflow:\s*hidden/);
   assert.match(css, /\.screen[\s\S]*height:\s*100(?:s|d)?vh/);
   assert.match(css, /\.topic-links a[\s\S]*text-decoration/);
 
-  for (const entry of ['index.html', 'about/index.html', 'projects/index.html', 'skills/index.html']) {
+  for (const entry of ['index.html', 'legacy/home/index.html', 'legacy/about/index.html', 'legacy/projects/index.html', 'legacy/skills/index.html']) {
     assert.ok(viteConfig.includes(entry), `missing Vite entry: ${entry}`);
   }
 });
 
-test('declares self-referential canonicals and index directives on every page', () => {
-  for (const [name, path] of [
-    ['home', ''],
-    ['about', 'about/'],
-    ['projects', 'projects/'],
-    ['skills', 'skills/'],
-  ]) {
+test('keeps the legacy archive available without indexing duplicate pages', () => {
+  for (const [name, html] of Object.entries(pages)) {
     assert.ok(
-      pages[name].includes(`<link rel="canonical" href="https://www.alimbv.com/${path}" />`),
+      html.includes(`<link rel="canonical" href="https://www.alimbv.com/legacy/${name}/" />`),
       `missing canonical on ${name}`,
     );
     assert.ok(
-      pages[name].includes('<meta name="robots" content="index, follow, max-image-preview:large" />'),
-      `missing index directive on ${name}`,
+      html.includes('<meta name="robots" content="noindex, follow" />'),
+      `missing archive directive on ${name}`,
     );
   }
 });
 
 test('identifies Alim and the website with crawlable structured data', () => {
-  const match = pages.home.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  const match = primarySite.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
   assert.ok(match, 'missing JSON-LD graph');
 
   const data = JSON.parse(match[1]);
@@ -204,27 +200,44 @@ test('identifies Alim and the website with crawlable structured data', () => {
   assert.equal(person.name, 'Alim Bupeshev');
   assert.equal(person.url, 'https://www.alimbv.com/');
   assert.equal(person.image, 'https://www.alimbv.com/avatar.jpg');
-  assert.ok(person.sameAs.includes('https://github.com/Aboba22222222233'));
+  assert.ok(person.sameAs.includes('https://github.com/Lyamon4'));
   assert.ok(person.sameAs.includes('https://linkedin.com/in/alim-bupeshev-7b19b03b5'));
 
-  assert.ok(pages.home.includes('<meta property="og:url" content="https://www.alimbv.com/" />'));
-  assert.ok(pages.home.includes('<meta property="og:image" content="https://www.alimbv.com/avatar.jpg" />'));
+  assert.ok(primarySite.includes('<meta property="og:url" content="https://www.alimbv.com/" />'));
+  assert.ok(primarySite.includes('<meta property="og:image" content="https://www.alimbv.com/avatar.jpg" />'));
 });
 
-test('publishes robots.txt and a four-page canonical sitemap', () => {
+test('publishes robots.txt and indexes only the new primary website', () => {
   assert.equal(
     robots,
     'User-agent: *\nAllow: /\nSitemap: https://www.alimbv.com/sitemap.xml\n',
   );
 
-  for (const url of [
-    'https://www.alimbv.com/',
-    'https://www.alimbv.com/about/',
-    'https://www.alimbv.com/projects/',
-    'https://www.alimbv.com/skills/',
-  ]) {
-    assert.ok(sitemap.includes(`<loc>${url}</loc>`), `missing sitemap URL: ${url}`);
-  }
+  assert.ok(sitemap.includes('<loc>https://www.alimbv.com/</loc>'));
+  assert.equal((sitemap.match(/<loc>/g) ?? []).length, 1);
+  assert.doesNotMatch(sitemap, /legacy|tui/);
+});
 
-  assert.equal((sitemap.match(/<loc>/g) ?? []).length, 4);
+test('serves the finished terminal as the indexable primary entry', () => {
+  assert.match(primarySite, /class="terminal-window"/);
+  assert.match(primarySite, /class="ascii-lemon"/);
+  assert.match(primarySite, /content="index, follow, max-image-preview:large"/);
+  assert.match(primarySite, /rel="canonical" href="https:\/\/www\.alimbv\.com\/"/);
+  assert.doesNotMatch(primarySite, /noindex|\(demo\)|class="scene-gif"/);
+});
+
+test('redirects previous entry URLs without catching terminal assets or legacy sections', () => {
+  const { redirects } = JSON.parse(readSite('vercel.json'));
+  for (const [source, destination] of [
+    ['/legacy', '/legacy/home/'],
+    ['/tui', '/'],
+    ['/about', '/#about'],
+    ['/projects', '/#projects'],
+    ['/skills', '/#skills'],
+  ]) {
+    for (const suffix of ['', '/']) {
+      assert.ok(redirects.some(rule => rule.source === source + suffix && rule.destination === destination && rule.permanent));
+    }
+  }
+  assert.ok(!redirects.some(rule => rule.source === '/tui/app.js' || rule.source === '/legacy/about/'));
 });

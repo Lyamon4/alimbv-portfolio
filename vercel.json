@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/legacy", "destination": "/legacy/home/", "permanent": true },
+    { "source": "/legacy/", "destination": "/legacy/home/", "permanent": true },
+    { "source": "/tui", "destination": "/", "permanent": true },
+    { "source": "/tui/", "destination": "/", "permanent": true },
+    { "source": "/about", "destination": "/#about", "permanent": true },
+    { "source": "/about/", "destination": "/#about", "permanent": true },
+    { "source": "/projects", "destination": "/#projects", "permanent": true },
+    { "source": "/projects/", "destination": "/#projects", "permanent": true },
+    { "source": "/skills", "destination": "/#skills", "permanent": true },
+    { "source": "/skills/", "destination": "/#skills", "permanent": true }
+  ]
+}

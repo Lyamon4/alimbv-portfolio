@@ -1,0 +1,9 @@
+Windows-style caption icons
+
+chrome-minimize, chrome-maximize, chrome-close
+Codicons by Microsoft and contributors
+Source: https://github.com/microsoft/vscode-codicons
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Original SVG paths are unchanged. Display colour and sizing are provided by CSS.
