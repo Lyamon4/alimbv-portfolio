@@ -1,0 +1,15 @@
+.git
+node_modules
+dist
+.terminal-data
+.superpowers
+.env*
+**/.npmrc
+**/.ssh
+public
+legacy
+docs
+tests
+terminal/tests
+tmp
+.DS_Store

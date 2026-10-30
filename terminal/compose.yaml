@@ -1,0 +1,18 @@
+services:
+  portfolio:
+    build:
+      context: ..
+      dockerfile: terminal/Dockerfile
+    ports:
+      - "2222:2222"
+    volumes:
+      - ssh_identity:/app/.terminal-data
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 256m
+
+volumes:
+  ssh_identity:

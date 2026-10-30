@@ -53,19 +53,16 @@ function getMesh() {
   return cachedMesh;
 }
 
-export function setupAsciiLemon(element) {
+export function createLemonRenderer({ width = WIDTH, height = HEIGHT } = {}) {
+  const columns = Math.max(8, Math.min(80, Math.floor(width) || WIDTH));
+  const lines = Math.max(8, Math.min(52, Math.floor(height) || HEIGHT));
   const mesh = getMesh();
-  const depth = new Float32Array(WIDTH * HEIGHT);
-  const shades = new Float32Array(WIDTH * HEIGHT);
-  const textures = new Float32Array(WIDTH * HEIGHT);
-  const materials = new Uint8Array(WIDTH * HEIGHT);
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let animation = 0;
-  let disposed = false;
-  let lastDraw = 0;
-  let angle = 0.25;
+  const depth = new Float32Array(columns * lines);
+  const shades = new Float32Array(columns * lines);
+  const textures = new Float32Array(columns * lines);
+  const materials = new Uint8Array(columns * lines);
 
-  function render() {
+  return function render(angle = 0.25) {
     depth.fill(-Infinity);
     shades.fill(0);
     materials.fill(0);
@@ -82,10 +79,10 @@ export function setupAsciiLemon(element) {
       const x = rx * cosTilt - ry * sinTilt;
       const y = rx * sinTilt + ry * cosTilt;
       const perspective = 5 / (5 - z);
-      const column = Math.round(WIDTH * 0.375 + x * 14.1 * perspective);
-      const row = Math.round(HEIGHT * 0.6 - y * 7.3 * perspective);
-      if (column < 0 || column >= WIDTH || row < 0 || row >= HEIGHT) continue;
-      const pixel = row * WIDTH + column;
+      const column = Math.round(columns * 0.375 + x * 14.1 * (columns / WIDTH) * perspective);
+      const row = Math.round(lines * 0.6 - y * 7.3 * (lines / HEIGHT) * perspective);
+      if (column < 0 || column >= columns || row < 0 || row >= lines) continue;
+      const pixel = row * columns + column;
       if (z <= depth[pixel]) continue;
       depth[pixel] = z;
       const nx = mesh[index + 3] * cos + mesh[index + 5] * sin;
@@ -96,14 +93,14 @@ export function setupAsciiLemon(element) {
       textures[pixel] = mesh[index + 7];
     }
 
-    const filled = (x, y, material) => x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT
-      && depth[y * WIDTH + x] !== -Infinity && materials[y * WIDTH + x] === material;
+    const filled = (x, y, material) => x >= 0 && x < columns && y >= 0 && y < lines
+      && depth[y * columns + x] !== -Infinity && materials[y * columns + x] === material;
     const rows = [];
-    for (let y = 0; y < HEIGHT; y += 1) {
+    for (let y = 0; y < lines; y += 1) {
       let row = '';
       let leafRun = false;
-      for (let x = 0; x < WIDTH; x += 1) {
-        const pixel = y * WIDTH + x;
+      for (let x = 0; x < columns; x += 1) {
+        const pixel = y * columns + x;
         const visible = depth[pixel] !== -Infinity;
         const leaf = visible && materials[pixel] > 0;
         if (leaf !== leafRun) {
@@ -138,8 +135,18 @@ export function setupAsciiLemon(element) {
       if (leafRun) row += '</span>';
       rows.push(row);
     }
-    element.innerHTML = rows.join('\n').trimEnd();
-  }
+    return rows.join('\n').trimEnd();
+  };
+}
+
+export function setupAsciiLemon(element) {
+  const renderFrame = createLemonRenderer();
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let animation = 0;
+  let disposed = false;
+  let lastDraw = 0;
+  let angle = 0.25;
+  const render = () => { element.innerHTML = renderFrame(angle); };
 
   function tick(now) {
     animation = 0;

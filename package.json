@@ -7,9 +7,15 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test"
+    "test": "node --test",
+    "terminal": "node terminal/cli.mjs",
+    "terminal:ssh": "node terminal/server.mjs"
   },
   "devDependencies": {
     "vite": "^7.0.5"
+  },
+  "dependencies": {
+    "parse5": "8.0.1",
+    "ssh2": "1.17.0"
   }
 }
