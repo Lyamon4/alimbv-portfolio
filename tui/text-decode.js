@@ -5,7 +5,7 @@ export function decodeText(root, duration = 380) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       if (!/[A-Za-z0-9]/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
-      if (node.parentElement.closest('.lemon-art, input, textarea, script, style, template, [hidden], .response')) return NodeFilter.FILTER_REJECT;
+      if (node.parentElement.closest('.lemon-art, .qwen-art, input, textarea, script, style, template, [hidden], .response')) return NodeFilter.FILTER_REJECT;
       return NodeFilter.FILTER_ACCEPT;
     },
   });

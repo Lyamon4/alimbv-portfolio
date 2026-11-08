@@ -14,7 +14,7 @@ let current = 'home';
 let lastPage = 'home';
 const commandHistory = [];
 let historyPosition = 0;
-let stopLemon = () => {};
+let stopArt = () => {};
 let stopDecode = () => {};
 let stopGame = () => {};
 let gameGeneration = 0;
@@ -40,10 +40,11 @@ function openPage(name, updateHash = true, command = commands[name]) {
   stopGame();
   stopGame = () => {};
   terminal.classList.remove('is-gaming');
+  delete document.documentElement.dataset.theme;
   stopDecode();
   finishBoot();
-  stopLemon();
-  stopLemon = () => {};
+  stopArt();
+  stopArt = () => {};
   if (pages.includes(name)) lastPage = name;
   current = name;
   const template = document.querySelector('#page-' + name);
@@ -61,10 +62,41 @@ function openPage(name, updateHash = true, command = commands[name]) {
     : name.charAt(0).toUpperCase() + name.slice(1) + ' | Alim Bupeshev';
   if (updateHash) history.replaceState(null, '', '#' + name);
   message('');
-  if (name === 'home') stopLemon = setupAsciiLemon(view.querySelector('.ascii-lemon'));
+  if (name === 'home') stopArt = setupAsciiLemon(view.querySelector('.ascii-lemon'));
   stopDecode = decodeText(shellDecoded ? view : document.querySelector('.terminal-window'));
   shellDecoded = true;
   return true;
+}
+
+async function openQwen(raw) {
+  const generation = ++gameGeneration;
+  stopGame();
+  stopGame = () => {};
+  stopDecode();
+  stopArt();
+  stopArt = () => {};
+  finishBoot();
+  current = 'qwen';
+  terminal.classList.remove('is-gaming');
+  document.documentElement.dataset.theme = 'qwen';
+  view.replaceChildren(document.querySelector('#page-qwen').content.cloneNode(true));
+  view.scrollTop = 0;
+  view.setAttribute('aria-label', 'A thank you to Qwen');
+  executedLine.hidden = false;
+  executed.textContent = raw;
+  document.title = 'Thank you, Qwen | Alim Bupeshev';
+  document.querySelectorAll('[data-view]').forEach(link => link.removeAttribute('aria-current'));
+  message('');
+  stopDecode = decodeText(view);
+  try {
+    const { setupAsciiQwen } = await import('./ascii-qwen.js');
+    if (generation !== gameGeneration) return;
+    stopArt = setupAsciiQwen(view.querySelector('.ascii-qwen'));
+  } catch {
+    if (generation !== gameGeneration) return;
+    openPage(lastPage);
+    message('Could not load Qwen. Try qwen again.');
+  }
 }
 
 async function openGame(raw) {
@@ -72,9 +104,10 @@ async function openGame(raw) {
   stopGame();
   stopGame = () => {};
   stopDecode();
-  stopLemon();
-  stopLemon = () => {};
+  stopArt();
+  stopArt = () => {};
   finishBoot();
+  delete document.documentElement.dataset.theme;
   current = 'game';
   input.blur();
   terminal.classList.add('is-gaming');
@@ -114,6 +147,7 @@ document.querySelector('#command-form').addEventListener('submit', event => {
   input.value = '';
 
   const command = raw.toLowerCase().replace(/^(cd|cat)\s+/, '').replace(/^\.?\//, '').replace(/\/$/, '').replace(/\.md$/, '');
+  if (command === 'qwen') { void openQwen(raw); return; }
   if (command === 'lemon' || command === 'sudo lemon') { void openGame(raw); return; }
   if (openPage(command, true, raw)) return;
   if (['fastfetch', 'neofetch', '~', '..'].includes(command)) { openPage('home', true, raw); return; }
@@ -123,8 +157,10 @@ document.querySelector('#command-form').addEventListener('submit', event => {
     stopGame();
     stopGame = () => {};
     terminal.classList.remove('is-gaming');
+    delete document.documentElement.dataset.theme;
     stopDecode();
-    stopLemon();
+    stopArt();
+    stopArt = () => {};
     view.replaceChildren();
     executedLine.hidden = true;
     message('');
@@ -172,7 +208,7 @@ document.addEventListener('keydown', event => {
   if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
   const editing = event.target instanceof HTMLElement && (event.target.matches('input, textarea, select') || event.target.isContentEditable);
   if (event.key === 'Escape') {
-    if (current === 'help' || current === 'game') openPage(lastPage);
+    if (current === 'help' || current === 'game' || current === 'qwen') openPage(lastPage);
     input.blur();
     return;
   }
@@ -221,4 +257,4 @@ async function startTerminal() {
 
 void startTerminal();
 
-if (import.meta.hot) import.meta.hot.dispose(() => { bootGeneration += 1; gameGeneration += 1; stopLemon(); stopDecode(); stopGame(); });
+if (import.meta.hot) import.meta.hot.dispose(() => { bootGeneration += 1; gameGeneration += 1; stopArt(); stopDecode(); stopGame(); delete document.documentElement.dataset.theme; });
