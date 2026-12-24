@@ -233,7 +233,10 @@ button { cursor: pointer; }
 .link-list { display: grid; gap: 14px; }
 .link-list a { display: grid; grid-template-columns: 130px minmax(0,1fr); gap: 15px; font-size: 12px; }
 .link-list a>span+span { color: var(--text); overflow-wrap: anywhere; }
-.help-list { display: grid; gap: 13px; font-size: 12px; }
+.essay-list { display: grid; gap: 17px; font-size: 12px; line-height: 1.5; }
+.essay h2 { font-size: 13px; font-weight: 500; }
+.essay p, .essays-empty { color: var(--secondary); }
+.help-list { display: grid; gap: 6px; font-size: 12px; line-height: 1.5; }
 .help-list>div { display: grid; grid-template-columns: 170px minmax(0,1fr); gap: 15px; }
 .help-list dt { color: var(--accent); }
 .help-list dd { color: var(--secondary); }
@@ -321,11 +324,11 @@ button { cursor: pointer; }
   .profile-facts { font-size: 11px; line-height: 1.4; }
   .intro-copy { font-size: 11px; line-height: 1.5; margin-top: 13px; }
   .intro-copy p+p { margin-top: 8px; }
-  .navigation { gap: 20px; font-size: 11px; margin-top: 21px; }
+  .navigation { gap: 4px 14px; font-size: 11px; margin-top: 21px; }
   .command-line { font-size: 11px; padding-top: 16px; }
   .document h1 { font-size: 14px; margin-bottom: 15px; }
   .prose { font-size: 11px; }
-  .project p, .skills-list, .link-list a, .help-list { font-size: 11px; }
+  .project p, .skills-list, .essay-list, .link-list a, .help-list { font-size: 11px; }
   .skills-list>div, .link-list a { grid-template-columns: 93px minmax(0,1fr); gap: 12px; }
   .help-list>div { grid-template-columns: 135px minmax(0,1fr); gap: 12px; }
   .run-command { opacity: 1; }

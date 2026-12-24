@@ -7,3 +7,9 @@ License: Creative Commons Attribution 4.0 International
 https://creativecommons.org/licenses/by/4.0/
 
 Original SVG paths are unchanged. Display colour and sizing are provided by CSS.
+
+Departure Mono
+
+Font by Helena Zhang and Tobias Fried
+Source: https://github.com/rektdeckard/departure-mono
+License: /fonts/departure-mono/LICENSE.txt

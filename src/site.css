@@ -1,0 +1,45 @@
+@font-face {
+  font-family: "Departure Mono";
+  src: url("/fonts/departure-mono/DepartureMono-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: #fff;
+  color: #000;
+  font: 15px/1.7 "Departure Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  font-synthesis: none;
+}
+h1, h2 { font: inherit; }
+a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+a:hover { background: #000; color: #fff; text-decoration: none; }
+a:focus-visible { outline: 1px solid #000; outline-offset: 2px; }
+::selection { background: #000; color: #fff; }
+strong { font-weight: inherit; }
+
+.home { max-width: 520px; margin: 0 auto; padding: 32px 20px 64px; font-size: 13px; line-height: 1.5; }
+.home > :not(:last-child) { margin-bottom: 16px; }
+.home > .list-title { margin-bottom: 4px; }
+.home ul { padding-left: 1.5em; }
+.home li { margin-bottom: .25em; }
+.photo { display: block; width: 240px; height: auto; }
+
+/* Section content comes from the terminal templates, so it is lowercased here. */
+.page { max-width: 620px; margin: 0 auto; padding: 64px 20px; overflow-wrap: anywhere; text-transform: lowercase; }
+.page .back { margin-bottom: 32px; }
+.page h1 { margin-bottom: 40px; font-size: 24px; line-height: 1.33; }
+.prose, .project-list, .skills-list, .essay-list, .link-list { display: grid; gap: 24px; }
+.project header { display: flex; flex-wrap: wrap; column-gap: 1ch; }
+.project header > span, .project-stack, .skills-list dt, .essay p, .essays-empty { color: #767676; }
+.project header > span::before { content: "/ "; }
+.project-stack, .essay p { font-size: 14px; line-height: 1.43; }
+.project-stack { margin-top: 4px; }
+.link-list { gap: 8px; }
+.link-list a { justify-self: start; }
+.link-list a > span:first-child::after { content: ": "; white-space: pre; }
+
+@media (min-width: 768px) {
+  .page { padding-block: 96px; }
+}

@@ -18,6 +18,8 @@ const pages = {
 };
 
 const primarySite = readSite('index.html');
+const terminalSite = readSite('terminal/index.html');
+const sections = ['about', 'projects', 'skills', 'essays', 'links'];
 const allHtml = Object.values(pages).join('\n');
 const css = readSite('src/styles.css');
 const viteConfig = readSite('vite.config.js');
@@ -173,19 +175,19 @@ test('preserves scrollable legacy pages and builds them alongside the new homepa
   assert.match(css, /\.screen[\s\S]*min-height:\s*100(?:s|d)?vh/);
   assert.match(css, /\.topic-links a[\s\S]*text-decoration/);
 
-  for (const entry of ['index.html', 'legacy/home/index.html', 'legacy/about/index.html', 'legacy/projects/index.html', 'legacy/skills/index.html']) {
+  for (const entry of ['index.html', 'terminal/index.html', ...sections.map(name => `${name}/index.html`), 'legacy/home/index.html', 'legacy/about/index.html', 'legacy/projects/index.html', 'legacy/skills/index.html']) {
     assert.ok(viteConfig.includes(entry), `missing Vite entry: ${entry}`);
   }
 });
 
 test('preserves the current project lineup and systems skills in the terminal', () => {
   for (const text of ['Neuralese', 'TurboMLX', 'MemoryLLM', 'CoreTensor', 'Arduino Birthday Countdown', 'ESP32 AdBlock', 'Ospec333', 'Orbit Downloader', 'Prism', 'Fizmat Street Journal', 'Society.association']) {
-    assert.ok(primarySite.includes(text), `missing terminal project: ${text}`);
+    assert.ok(terminalSite.includes(text), `missing terminal project: ${text}`);
   }
   for (const text of ['Go,', 'LSM-trees', 'key-value engines', 'WAL', 'vector search', 'CMake', 'Cargo']) {
-    assert.ok(primarySite.includes(text), `missing terminal skill: ${text}`);
+    assert.ok(terminalSite.includes(text), `missing terminal skill: ${text}`);
   }
-  assert.doesNotMatch(primarySite, /StriveAI|github\.com\/Lyamon4\/(?:TurboMLX|MemoryLLM|CoreTensor|ospec333)/i);
+  assert.doesNotMatch(primarySite + terminalSite, /StriveAI|github\.com\/Lyamon4\/(?:TurboMLX|MemoryLLM|CoreTensor|ospec333)/i);
 });
 
 test('keeps the legacy archive available without indexing duplicate pages', () => {
@@ -221,37 +223,51 @@ test('identifies Alim and the website with crawlable structured data', () => {
   assert.ok(primarySite.includes('<meta property="og:image" content="https://www.alimbv.com/avatar.jpg" />'));
 });
 
-test('publishes robots.txt and indexes only the new primary website', () => {
+test('publishes robots.txt and indexes the site and terminal but not the archive', () => {
   assert.equal(
     robots,
     'User-agent: *\nAllow: /\nSitemap: https://www.alimbv.com/sitemap.xml\n',
   );
 
-  assert.ok(sitemap.includes('<loc>https://www.alimbv.com/</loc>'));
-  assert.equal((sitemap.match(/<loc>/g) ?? []).length, 1);
+  for (const path of ['', 'terminal/', ...sections.map(name => `${name}/`)]) {
+    assert.ok(sitemap.includes(`<loc>https://www.alimbv.com/${path}</loc>`), `missing from sitemap: /${path}`);
+  }
   assert.doesNotMatch(sitemap, /legacy|tui/);
 });
 
-test('serves the finished terminal as the indexable primary entry', () => {
-  assert.match(primarySite, /class="terminal-window"/);
-  assert.match(primarySite, /class="ascii-lemon"/);
-  assert.match(primarySite, /content="index, follow, max-image-preview:large"/);
+test('serves the simple site at the root and the terminal at /terminal/', () => {
+  assert.match(primarySite, /hey, i am alim\./);
   assert.match(primarySite, /rel="canonical" href="https:\/\/www\.alimbv\.com\/"/);
-  assert.doesNotMatch(primarySite, /noindex|\(demo\)|class="scene-gif"/);
+  for (const name of [...sections, 'terminal']) assert.ok(primarySite.includes(`href="/${name}/"`), `home does not link to ${name}`);
+  for (const href of ['https://x.com/larpalim', 'https://github.com/Lyamon4', 'https://instagram.com/Lyam.dev', 'https://www.tiktok.com/@lyam.dev', 'mailto:wifiskeleton300@gmail.com']) {
+    assert.ok(primarySite.includes(`href="${href}"`), `missing home link: ${href}`);
+  }
+  assert.match(terminalSite, /class="terminal-window"/);
+  assert.match(terminalSite, /class="ascii-lemon"/);
+  assert.match(terminalSite, /rel="canonical" href="https:\/\/www\.alimbv\.com\/terminal\/"/);
+  assert.doesNotMatch(primarySite + terminalSite, /noindex|\(demo\)|class="scene-gif"/);
+});
+
+test('every section page renders the matching terminal template', async () => {
+  const { default: config } = await import('../vite.config.js');
+  const include = config.plugins[0].transformIndexHtml.handler;
+  for (const [name, text] of [['about', 'I started coding at 12'], ['projects', 'TurboMLX'], ['skills', 'LSM-trees'], ['essays', 'essay-list'], ['links', 'linkedin']]) {
+    const html = include(readSite(`${name}/index.html`));
+    assert.ok(html.includes(text), `${name} page is missing its section`);
+    assert.doesNotMatch(html, /<!-- terminal:|<template/);
+  }
+  assert.throws(() => include('<!-- terminal:missing -->'), /page-missing/);
 });
 
 test('redirects previous entry URLs without catching terminal assets or legacy sections', () => {
   const { redirects } = JSON.parse(readSite('vercel.json'));
   for (const [source, destination] of [
     ['/legacy', '/legacy/home/'],
-    ['/tui', '/'],
-    ['/about', '/#about'],
-    ['/projects', '/#projects'],
-    ['/skills', '/#skills'],
+    ['/tui', '/terminal/'],
   ]) {
     for (const suffix of ['', '/']) {
       assert.ok(redirects.some(rule => rule.source === source + suffix && rule.destination === destination && rule.permanent));
     }
   }
-  assert.ok(!redirects.some(rule => rule.source === '/tui/app.js' || rule.source === '/legacy/about/'));
+  assert.ok(!redirects.some(rule => rule.source === '/tui/app.js' || rule.source === '/legacy/about/' || sections.some(name => rule.source.startsWith(`/${name}`))));
 });
