@@ -8,6 +8,7 @@
     { "source": "/notes", "destination": "/notes/", "permanent": false }
   ],
   "rewrites": [
+    { "source": "/notes/", "destination": "https://notebook-omega-blush.vercel.app/notes/" },
     { "source": "/notes/:path*", "destination": "https://notebook-omega-blush.vercel.app/notes/:path*" }
   ]
 }
