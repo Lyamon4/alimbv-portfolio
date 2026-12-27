@@ -4,6 +4,10 @@
     { "source": "/legacy", "destination": "/legacy/home/", "permanent": true },
     { "source": "/legacy/", "destination": "/legacy/home/", "permanent": true },
     { "source": "/tui", "destination": "/terminal/", "permanent": true },
-    { "source": "/tui/", "destination": "/terminal/", "permanent": true }
+    { "source": "/tui/", "destination": "/terminal/", "permanent": true },
+    { "source": "/notes", "destination": "/notes/", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/notes/:path*", "destination": "https://notebook-omega-blush.vercel.app/notes/:path*" }
   ]
 }
